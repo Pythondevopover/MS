@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Tizimi</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --bg-color: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        /* Kirish oynasi stili */
+        #login-screen input {
+            padding: 12px;
+            width: 80%;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        /* Test oynasi stili */
+        #test-screen {
+            display: none;
+            text-align: left;
+        }
+
+        .question-item {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question-number {
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .options-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .option-btn {
+            display: none;
+        }
+
+        .option-label {
+            padding: 8px 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .option-btn:checked + .option-label {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        #submit-btn {
+            margin-top: 20px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="login-screen">
+        <h2>Test Tizimi</h2>
+        <p>Davom etish uchun test kodini kiriting:</p>
+        <input type="text" id="test-code" placeholder="Masalan: 2026" autocomplete="off">
+        <br>
+        <button onclick="startTest()">Testni boshlash</button>
+        <p id="error-msg" style="color: red; display: none; margin-top: 10px;">Kod noto'g'ri!</p>
+    </div>
+
+    <div id="test-screen">
+        <h2>Variantlarni belgilang</h2>
+        <div id="questions-container">
+            </div>
+        <button id="submit-btn" onclick="finishTest()">Natijani yakunlash</button>
+    </div>
+</div>
+
+<script>
+    const CORRECT_CODE = "12345"; // Testni boshlash uchun maxfiy kod
+
+    function startTest() {
+        const inputCode = document.getElementById('test-code').value;
+        const errorMsg = document.getElementById('error-msg');
+
+        if (inputCode === CORRECT_CODE) {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('test-screen').style.display = 'block';
+            generateQuestions();
+        } else {
+            errorMsg.style.display = 'block';
+        }
+    }
+
+    function generateQuestions() {
+        const container = document.getElementById('questions-container');
+        let html = '';
+
+        for (let i = 1; i <= 35; i++) {
+            // 1-32 gacha A-D, 33-35 gacha A-F
+            const lastOption = (i <= 32) ? 'D' : 'F';
+            const options = getOptionsRange('A', lastOption);
+
+            html += `
+                <div class="question-item">
+                    <span class="question-number">${i}-savol:</span>
+                    <div class="options-group">
+                        ${options.map(opt => `
+                            <input type="radio" name="q${i}" id="q${i}${opt}" value="${opt}" class="option-btn">
+                            <label for="q${i}${opt}" class="option-label">${opt}</label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+    }
+
+    function getOptionsRange(start, end) {
+        const letters = [];
+        for (let i = start.charCodeAt(0); i <= end.charCodeAt(0); i++) {
+            letters.push(String.fromCharCode(i));
+        }
+        return letters;
+    }
+
+    function finishTest() {
+        alert("Test yakunlandi! Natijalar saqlandi.");
+        // Bu yerda natijalarni backendga yuborish logikasini qo'shish mumkin
+        location.reload(); 
+    }
+</script>
+
+</body>
+</html>
